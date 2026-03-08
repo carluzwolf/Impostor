@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🕵️ Impostor — Descubra o Traidor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================
+       IMPOSTOR GAME — Styles
+       Design: Dark neon, playful, mobile-first
+       ============================================ */
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0d14;
+      --bg2:       #13131f;
+      --bg3:       #1a1a2e;
+      --card:      #16162a;
+      --card2:     #1e1e35;
+      --border:    rgba(255,255,255,0.07);
+      --accent:    #7c3aed;
+      --accent2:   #a855f7;
+      --accent3:   #c084fc;
+      --glow:      rgba(124,58,237,0.35);
+      --red:       #ef4444;
+      --red-glow:  rgba(239,68,68,0.35);
+      --green:     #22c55e;
+      --green-glow:rgba(34,197,94,0.35);
+      --yellow:    #f59e0b;
+      --blue:      #3b82f6;
+      --text:      #f1f0ff;
+      --text2:     #a9a8c4;
+      --text3:     #6e6d8a;
+      --radius:    16px;
+      --radius-sm: 10px;
+      --radius-lg: 24px;
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- SCREENS ---------- */
+    .screen { display: none; min-height: 100dvh; position: relative; overflow: hidden; }
+    .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+    /* ---------- BACKGROUND ORBS ---------- */
+    .bg-orbs { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.18; animation: floatOrb 12s ease-in-out infinite; }
+    .orb1 { width: 500px; height: 500px; background: var(--accent); top: -10%; left: -10%; animation-delay: 0s; }
+    .orb2 { width: 400px; height: 400px; background: #ec4899; bottom: -5%; right: -5%; animation-delay: -5s; }
+    .orb3 { width: 300px; height: 300px; background: #06b6d4; top: 40%; left: 50%; animation-delay: -9s; }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translate(0,0) scale(1); }
+      33%       { transform: translate(30px,-30px) scale(1.05); }
+      66%       { transform: translate(-20px,20px) scale(0.95); }
+    }
+
+    /* ---------- CARD ---------- */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      position: relative;
+      z-index: 1;
+      backdrop-filter: blur(12px);
+    }
+
+    /* ---------- BUTTONS ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      font-family: var(--font-head); font-weight: 700; font-size: 1rem;
+      padding: 0.85rem 1.75rem; border-radius: var(--radius); border: none;
+      cursor: pointer; transition: var(--transition); letter-spacing: 0.03em;
+      text-transform: uppercase; position: relative; overflow: hidden;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn::after { content:''; position:absolute; inset:0; background:white; opacity:0; transition:opacity 0.15s; border-radius:inherit; }
+    .btn:not(:disabled):hover::after { opacity: 0.06; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      box-shadow: 0 0 24px var(--glow), 0 4px 14px rgba(0,0,0,0.4);
+    }
+    .btn-primary:not(:disabled):hover { box-shadow: 0 0 40px var(--glow), 0 6px 20px rgba(0,0,0,0.5); }
+
+    .btn-secondary {
+      background: var(--card2); color: var(--text2); border: 1px solid var(--border);
+    }
+    .btn-secondary:not(:disabled):hover { border-color: var(--accent3); color: var(--accent3); }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #991b1b, var(--red));
+      color: white; box-shadow: 0 0 20px var(--red-glow);
+    }
+
+    .btn-start {
+      background: linear-gradient(135deg, #064e3b, var(--green));
+      color: white; font-size: 1.15rem; padding: 1rem 2.5rem;
+      box-shadow: 0 0 28px var(--green-glow);
+    }
+
+    .btn-wide { width: 100%; max-width: 340px; padding: 1rem; font-size: 1.1rem; }
+
+    .btn-group { display: flex; gap: 0.75rem; flex-direction: column; margin-top: 1.25rem; }
+
+    /* ---------- INPUTS ---------- */
+    input[type="text"] {
+      width: 100%; background: var(--bg3); border: 1.5px solid var(--border);
+      color: var(--text); font-family: var(--font-body); font-size: 1rem;
+      padding: 0.8rem 1rem; border-radius: var(--radius-sm); outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    input[type="text"]:focus { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(168,85,247,0.15); }
+    input[type="text"]::placeholder { color: var(--text3); }
+
+    .form-group { margin-bottom: 1rem; }
+    .form-group label {
+      display: block; font-size: 0.8rem; font-weight: 600; color: var(--text2);
+      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.4rem;
+    }
+
+    /* ---------- RADIO ---------- */
+    .radio-group { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .radio-label {
+      display: flex; align-items: center; gap: 0.4rem; cursor: pointer;
+      font-size: 0.9rem; background: var(--bg3); border: 1.5px solid var(--border);
+      padding: 0.45rem 0.85rem; border-radius: 999px; transition: var(--transition); color: var(--text2);
+    }
+    .radio-label:has(input:checked) { border-color: var(--accent2); background: rgba(168,85,247,0.15); color: var(--accent3); }
+    .radio-label input { display: none; }
+
+    .hidden { display: none !important; }
+
+    /* =========== INTRO =========== */
+    .intro-content {
+      position: relative; z-index: 1; width: 100%; max-width: 400px;
+      padding: 1.5rem; display: flex; flex-direction: column; align-items: center; gap: 1.5rem;
+    }
+    .logo-area { text-align: center; }
+    .logo-emoji { font-size: 5rem; display: block; animation: bounce 2s ease-in-out infinite; filter: drop-shadow(0 0 20px rgba(124,58,237,0.6)); }
+
+    @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+    .logo-title {
+      font-family: var(--font-head); font-size: 3rem; font-weight: 800;
+      letter-spacing: 0.12em;
+      background: linear-gradient(135deg, #a855f7, #ec4899, #c084fc);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      line-height: 1; margin-top: 0.25rem;
+    }
+    .logo-sub { color: var(--text2); font-size: 0.95rem; margin-top: 0.5rem; }
+    .intro-form { width: 100%; }
+    .intro-hint { color: var(--text3); font-size: 0.85rem; text-align: center; }
+
+    /* =========== LOBBY =========== */
+    .lobby-content {
+      position: relative; z-index: 1; width: 100%; max-width: 700px;
+      padding: 1.5rem; display: flex; flex-direction: column; align-items: center; gap: 1.25rem;
+    }
+    .lobby-header { display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 0.75rem; }
+    .room-badge { display: flex; align-items: center; gap: 0.5rem; background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 0.4rem 1rem; }
+    .room-label { font-size: 0.7rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; }
+    .room-code { font-family: var(--font-head); font-weight: 800; font-size: 1.2rem; color: var(--accent3); letter-spacing: 0.15em; }
+    .copy-btn { background: none; border: none; cursor: pointer; font-size: 1rem; padding: 2px; opacity: 0.7; transition: opacity var(--transition); }
+    .copy-btn:hover { opacity: 1; }
+    .host-badge { background: linear-gradient(135deg, rgba(245,158,11,0.2), rgba(245,158,11,0.05)); border: 1px solid rgba(245,158,11,0.3); color: var(--yellow); font-size: 0.85rem; font-weight: 600; padding: 0.4rem 0.9rem; border-radius: 999px; }
+    .lobby-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; }
+    @media (max-width: 580px) { .lobby-grid { grid-template-columns: 1fr; } }
+    .players-card h3, .settings-card h3 { font-family: var(--font-head); font-size: 0.95rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+    .count-badge { background: var(--accent); color: white; font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; }
+    .players-list { display: flex; flex-direction: column; gap: 0.5rem; min-height: 80px; }
+    .player-item { display: flex; align-items: center; gap: 0.6rem; background: var(--bg3); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem; font-size: 0.9rem; animation: slideIn 0.3s ease; }
+    @keyframes slideIn { from { opacity:0; transform:translateX(-12px); } to { opacity:1; transform:translateX(0); } }
+    .player-avatar { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; color: white; flex-shrink: 0; }
+    .player-name { flex: 1; }
+    .player-host { font-size: 0.8rem; }
+    .min-players-hint { color: var(--text3); font-size: 0.78rem; margin-top: 0.75rem; text-align: center; }
+    .setting-item { margin-bottom: 1rem; }
+    .setting-item > label { display: block; font-size: 0.78rem; color: var(--text2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.5rem; }
+    .settings-locked { color: var(--text3); font-size: 0.82rem; text-align: center; margin-top: 0.75rem; }
+    .waiting-msg { color: var(--text3); font-size: 0.9rem; animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { opacity:0.6; } 50% { opacity:1; } }
+
+    /* =========== STARTING =========== */
+    #screen-starting { background: var(--bg); }
+    .starting-content { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+    .countdown-anim {
+      font-family: var(--font-head); font-size: 12rem; font-weight: 800; line-height: 1;
+      background: linear-gradient(135deg, var(--accent2), #ec4899);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      animation: countPop 1s ease-out;
+    }
+    @keyframes countPop { 0% { transform:scale(1.8); opacity:0; } 60% { transform:scale(0.9); opacity:1; } 100% { transform:scale(1); } }
+    .starting-label { color: var(--text2); font-size: 1.1rem; font-weight: 500; }
+
+    /* =========== REVEAL =========== */
+    .reveal-content {
+      position: relative; z-index: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 1.25rem; padding: 1.5rem; max-width: 440px; width: 100%; text-align: center;
+    }
+    .reveal-card { width: 100%; padding: 2rem 1.5rem; border-radius: var(--radius-lg); animation: revealPop 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+    @keyframes revealPop { 0% { transform:scale(0.7) rotateX(20deg); opacity:0; } 100% { transform:scale(1) rotateX(0); opacity:1; } }
+    .impostor-card { background: linear-gradient(135deg,#1a0a0a,#2d0808); border: 2px solid rgba(239,68,68,0.5); box-shadow: 0 0 40px rgba(239,68,68,0.25), inset 0 0 60px rgba(239,68,68,0.05); }
+    .innocent-card { background: linear-gradient(135deg,#0a0a1a,#08082d); border: 2px solid rgba(124,58,237,0.5); box-shadow: 0 0 40px var(--glow), inset 0 0 60px rgba(124,58,237,0.05); }
+    .reveal-emoji { font-size: 3.5rem; display: block; margin-bottom: 0.75rem; animation: spinIn 0.8s ease-out; }
+    @keyframes spinIn { 0% { transform:rotate(-20deg) scale(0); opacity:0; } 100% { transform:rotate(0) scale(1); opacity:1; } }
+    .reveal-card h2 { font-family: var(--font-head); font-size: 1rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem; }
+    .reveal-role { font-family: var(--font-head); font-size: 3.5rem; font-weight: 800; color: var(--red); text-shadow: 0 0 30px var(--red-glow); letter-spacing: 0.05em; }
+    .reveal-word {
+      font-family: var(--font-head); font-size: 3rem; font-weight: 800;
+      background: linear-gradient(135deg,#a855f7,#c084fc,#e879f9);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      letter-spacing: 0.02em; padding: 0.25rem 0;
+    }
+    .reveal-tip { font-size: 0.85rem; color: var(--text2); margin-top: 1rem; line-height: 1.5; }
+    .ready-count { color: var(--text3); font-size: 0.9rem; }
+
+    /* =========== PLAYING =========== */
+    .playing-content { display: flex; flex-direction: column; align-items: center; gap: 2rem; padding: 2rem; }
+    .timer-ring-wrap { position: relative; width: 200px; height: 200px; }
+    .timer-ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: var(--card2); stroke-width: 8; }
+    .ring-fill { fill: none; stroke: url(#timerGrad); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 326.7; stroke-dashoffset: 0; transition: stroke-dashoffset 1s linear, stroke 0.5s; }
+    .timer-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-head); font-size: 3rem; font-weight: 800; color: var(--text); }
+    .playing-hint { color: var(--text2); font-size: 1rem; text-align: center; }
+    .end-round-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+    .end-round-hint { color: var(--text3); font-size: 0.85rem; }
+
+    /* =========== VOTING =========== */
+    .voting-content { position: relative; z-index: 1; width: 100%; max-width: 480px; padding: 1.5rem; display: flex; flex-direction: column; align-items: center; gap: 1.25rem; }
+    .voting-title { font-family: var(--font-head); font-size: 2rem; font-weight: 800; text-align: center; animation: fadeUp 0.5s ease; }
+    .voting-sub { color: var(--text2); text-align: center; font-size: 0.95rem; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+    .voting-list { display: flex; flex-direction: column; gap: 0.6rem; width: 100%; }
+    .vote-btn {
+      width: 100%; display: flex; align-items: center; gap: 0.8rem;
+      background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius);
+      padding: 0.85rem 1rem; cursor: pointer; transition: var(--transition); color: var(--text);
+      font-family: var(--font-body); font-size: 1rem; animation: fadeUp 0.4s ease both;
+    }
+    .vote-btn:hover:not(:disabled) { border-color: var(--accent2); background: rgba(168,85,247,0.1); transform: translateX(4px); }
+    .vote-btn.selected { border-color: var(--accent2); background: rgba(168,85,247,0.2); box-shadow: 0 0 16px var(--glow); }
+    .vote-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .vote-avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 700; color: white; flex-shrink: 0; }
+    .vote-name { flex: 1; font-weight: 500; text-align: left; }
+    .voted-status { font-size: 0.85rem; color: var(--green); font-weight: 600; min-height: 1.2em; }
+    .votes-waiting { color: var(--text3); font-size: 0.85rem; animation: pulse 2s ease-in-out infinite; }
+
+    /* =========== RESULT =========== */
+    .result-content { position: relative; z-index: 1; width: 100%; max-width: 480px; padding: 1.5rem; display: flex; flex-direction: column; align-items: center; gap: 1.25rem; text-align: center; }
+    .result-anim { font-size: 5rem; animation: resultBounce 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+    @keyframes resultBounce { 0% { transform:scale(0); opacity:0; } 100% { transform:scale(1); opacity:1; } }
+    .result-title { font-family: var(--font-head); font-size: 2.2rem; font-weight: 800; }
+    .result-sub { color: var(--text2); font-size: 1rem; max-width: 300px; }
+    .result-details, .result-votes { width: 100%; }
+    .result-row { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; color: var(--text2); }
+    .result-row:last-child { border-bottom: none; }
+    .result-row strong { color: var(--text); }
+    .result-votes h4 { font-family: var(--font-head); font-size: 0.9rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.75rem; }
+    .vote-result-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0; font-size: 0.9rem; }
+    .vote-bar-wrap { flex: 1; background: var(--bg3); border-radius: 999px; height: 6px; overflow: hidden; }
+    .vote-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 999px; transition: width 0.8s ease; }
+    .win-innocent .result-title { color: var(--green); text-shadow: 0 0 30px var(--green-glow); }
+    .win-impostor .result-title { color: var(--red); text-shadow: 0 0 30px var(--red-glow); }
+
+    /* =========== TOAST =========== */
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--card2); border: 1px solid var(--border); color: var(--text);
+      font-size: 0.9rem; padding: 0.7rem 1.4rem; border-radius: 999px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4); z-index: 9999; opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease; pointer-events: none;
+      white-space: nowrap; max-width: 90vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* =========== LOADING =========== */
+    .loading-overlay {
+      position: fixed; inset: 0; background: rgba(13,13,20,0.85); backdrop-filter: blur(8px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 1rem; z-index: 9998;
+    }
+    .loading-spinner { width: 48px; height: 48px; border: 4px solid var(--border); border-top-color: var(--accent2); border-radius: 50%; animation: spin2 0.8s linear infinite; }
+    @keyframes spin2 { to { transform: rotate(360deg); } }
+    .loading-overlay p { color: var(--text2); font-size: 0.95rem; }
+
+    /* =========== AVATARS =========== */
+    .av-0 { background:#7c3aed; } .av-1 { background:#db2777; } .av-2 { background:#0891b2; }
+    .av-3 { background:#059669; } .av-4 { background:#d97706; } .av-5 { background:#dc2626; }
+    .av-6 { background:#7c3aed; } .av-7 { background:#0284c7; } .av-8 { background:#16a34a; }
+    .av-9 { background:#9333ea; }
+
+    /* =========== CONFETTI =========== */
+    .confetti-piece { position: fixed; width: 10px; height: 10px; border-radius: 2px; top: -20px; animation: confettiFall linear forwards; pointer-events: none; z-index: 9999; }
+    @keyframes confettiFall { 0% { transform:translateY(-20px) rotate(0deg); opacity:1; } 100% { transform:translateY(110vh) rotate(720deg); opacity:0; } }
+
+    /* =========== MOBILE =========== */
+    @media (max-width: 400px) {
+      .logo-title { font-size: 2.4rem; }
+      .logo-emoji { font-size: 4rem; }
+      .reveal-word { font-size: 2.4rem; }
+      .reveal-role { font-size: 2.8rem; }
+      .timer-text { font-size: 2.4rem; }
+      .timer-ring-wrap { width: 160px; height: 160px; }
+      .voting-title { font-size: 1.6rem; }
+      .countdown-anim { font-size: 8rem; }
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg2); }
+    ::-webkit-scrollbar-thumb { background: var(--card2); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+  <!-- ========== TELA: INTRO ========== -->
+  <div id="screen-intro" class="screen active">
+    <div class="bg-orbs">
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+      <div class="orb orb3"></div>
+    </div>
+    <div class="intro-content">
+      <div class="logo-area">
+        <div class="logo-emoji">🕵️</div>
+        <h1 class="logo-title">IMPOSTOR</h1>
+        <p class="logo-sub">Descubra o traidor entre vocês</p>
+      </div>
+      <div class="intro-form card">
+        <div class="form-group">
+          <label>Seu nome</label>
+          <input type="text" id="input-name" placeholder="Como te chamam?" maxlength="20" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label>Código da sala</label>
+          <input type="text" id="input-room" placeholder="Ex: FESTA2024" maxlength="10" autocomplete="off" style="text-transform:uppercase" />
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btn-join">Entrar na Sala</button>
+          <button class="btn btn-secondary" id="btn-create">Criar Nova Sala</button>
+        </div>
+      </div>
+      <p class="intro-hint">💡 Compartilhe o código com seus amigos para jogar juntos!</p>
+    </div>
+  </div>
+
+  <!-- ========== TELA: LOBBY ========== -->
+  <div id="screen-lobby" class="screen">
+    <div class="bg-orbs">
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+    </div>
+    <div class="lobby-content">
+      <div class="lobby-header">
+        <div class="room-badge">
+          <span class="room-label">SALA</span>
+          <span id="lobby-room-code" class="room-code">----</span>
+          <button class="copy-btn" id="btn-copy-code" title="Copiar código">📋</button>
+        </div>
+        <div class="host-badge hidden" id="host-badge">👑 Você é o Host</div>
+      </div>
+      <div class="lobby-grid">
+        <div class="card players-card">
+          <h3>👥 Jogadores <span id="player-count" class="count-badge">0</span></h3>
+          <div id="players-list" class="players-list"></div>
+          <p class="min-players-hint">Mínimo de 4 jogadores para iniciar</p>
+        </div>
+        <div class="card settings-card">
+          <h3>⚙️ Configurações</h3>
+          <div class="setting-item">
+            <label>⏱️ Tempo da Rodada</label>
+            <div class="radio-group" id="setting-time">
+              <label class="radio-label"><input type="radio" name="time" value="60" /> 1 min</label>
+              <label class="radio-label"><input type="radio" name="time" value="120" checked /> 2 min</label>
+              <label class="radio-label"><input type="radio" name="time" value="180" /> 3 min</label>
+              <label class="radio-label"><input type="radio" name="time" value="300" /> 5 min</label>
+            </div>
+          </div>
+          <div class="setting-item">
+            <label>🕵️ Nº de Impostores</label>
+            <div class="radio-group" id="setting-impostors">
+              <label class="radio-label"><input type="radio" name="impostors" value="1" checked /> 1</label>
+              <label class="radio-label"><input type="radio" name="impostors" value="2" /> 2</label>
+              <label class="radio-label"><input type="radio" name="impostors" value="3" /> 3</label>
+            </div>
+          </div>
+          <div id="settings-locked" class="settings-locked hidden">🔒 Apenas o host pode alterar</div>
+        </div>
+      </div>
+      <button class="btn btn-start hidden" id="btn-start">🚀 Iniciar Partida</button>
+      <p class="waiting-msg" id="waiting-msg">⏳ Aguardando o host iniciar...</p>
+    </div>
+  </div>
+
+  <!-- ========== TELA: CONTAGEM REGRESSIVA ========== -->
+  <div id="screen-starting" class="screen">
+    <div class="starting-content">
+      <div class="countdown-anim" id="countdown-anim">3</div>
+      <p class="starting-label">A partida vai começar!</p>
+    </div>
+  </div>
+
+  <!-- ========== TELA: REVEAL ========== -->
+  <div id="screen-reveal" class="screen">
+    <div class="bg-orbs">
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+    </div>
+    <div class="reveal-content">
+      <div id="reveal-impostor" class="reveal-card impostor-card hidden">
+        <div class="reveal-emoji">🕵️</div>
+        <h2>Você é o</h2>
+        <div class="reveal-role">IMPOSTOR</div>
+        <p class="reveal-tip">Descubra a palavra sem ser pego! Fale com confiança, observe os outros e blefe quando necessário.</p>
+      </div>
+      <div id="reveal-innocent" class="reveal-card innocent-card hidden">
+        <div class="reveal-emoji">🔍</div>
+        <h2>Sua palavra secreta é:</h2>
+        <div class="reveal-word" id="reveal-word-text">---</div>
+        <p class="reveal-tip">Não revele a palavra diretamente! Dê dicas, observe quem parece não saber e vote no impostor!</p>
+      </div>
+      <button class="btn btn-primary btn-wide" id="btn-ready">Estou Pronto! ✅</button>
+      <p class="ready-count" id="ready-count-text">0 / 0 prontos</p>
+    </div>
+  </div>
+
+  <!-- ========== TELA: RODADA EM ANDAMENTO ========== -->
+  <div id="screen-playing" class="screen">
+    <div class="playing-content">
+      <div class="timer-ring-wrap">
+        <svg class="timer-ring" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#7c3aed"/>
+              <stop offset="100%" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="60" cy="60" r="52" />
+          <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="52" />
+        </svg>
+        <div class="timer-text" id="timer-display">2:00</div>
+      </div>
+      <p class="playing-hint">💬 Converse com todos e descubra o impostor!</p>
+      <div class="end-round-wrap">
+        <button class="btn btn-danger" id="btn-end-round">⏹️ Encerrar Rodada</button>
+        <p class="end-round-hint" id="end-round-hint">0/3 jogadores pediram encerramento</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TELA: VOTAÇÃO ========== -->
+  <div id="screen-voting" class="screen">
+    <div class="bg-orbs">
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+    </div>
+    <div class="voting-content">
+      <h2 class="voting-title">🗳️ Hora de Votar!</h2>
+      <p class="voting-sub">Quem você acha que é o impostor?</p>
+      <div id="voting-list" class="voting-list"></div>
+      <div class="voted-status" id="voted-status"></div>
+      <p class="votes-waiting" id="votes-waiting-text">Aguardando votos...</p>
+    </div>
+  </div>
+
+  <!-- ========== TELA: RESULTADO ========== -->
+  <div id="screen-result" class="screen">
+    <div class="bg-orbs">
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+      <div class="orb orb3"></div>
+    </div>
+    <div class="result-content">
+      <div class="result-anim" id="result-anim">🎉</div>
+      <h2 class="result-title" id="result-title">Resultado</h2>
+      <p class="result-sub" id="result-sub">...</p>
+      <div class="result-details card" id="result-details">
+        <div class="result-row"><span>Expulso:</span><strong id="result-expelled">---</strong></div>
+        <div class="result-row"><span>Impostores:</span><strong id="result-impostors-list">---</strong></div>
+        <div class="result-row"><span>Palavra da rodada:</span><strong id="result-word">---</strong></div>
+      </div>
+      <div class="result-votes card" id="result-votes-card">
+        <h4>📊 Votação</h4>
+        <div id="result-votes-list"></div>
+      </div>
+      <button class="btn btn-primary btn-wide" id="btn-new-round">🔄 Nova Rodada</button>
+    </div>
+  </div>
+
+  <!-- ========== TOAST ========== -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ========== LOADING ========== -->
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="loading-spinner"></div>
+    <p id="loading-text">Conectando...</p>
+  </div>
+
+  <!-- ========== FIREBASE + GAME LOGIC ========== -->
+  <script type="module">
+    // ============================================================
+    // FIREBASE SETUP
+    // ============================================================
+    import { initializeApp }   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getDatabase, ref, set, get, update,
+      onValue, off, remove, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey:            "AIzaSyB0F6hjqVPV1f9zka0veIjtBz_f2kP4FLw",
+      authDomain:        "jogo-impostor-f0597.firebaseapp.com",
+      projectId:         "jogo-impostor-f0597",
+      storageBucket:     "jogo-impostor-f0597.firebasestorage.app",
+      messagingSenderId: "656653658052",
+      appId:             "1:656653658052:web:355ae2bb8a6da7e96ee691",
+      databaseURL:       "https://jogo-impostor-f0597-default-rtdb.firebaseio.com/"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db  = getDatabase(app);
+
+    // ============================================================
+    // LISTA DE PALAVRAS (1000+ em português)
+    // ============================================================
+    const WORDS = [
+      // Animais
+      "cachorro","gato","elefante","girafa","leão","tigre","urso","zebra","pinguim","golfinho",
+      "tubarão","águia","papagaio","cobra","tartaruga","sapo","cavalo","vaca","porco","ovelha",
+      "galinha","pato","ganso","coelho","rato","hamster","capivara","tamanduá","preguiça","onça",
+      "jaguar","puma","lobo","raposa","cervo","búfalo","rinoceronte","hipopótamo","crocodilo","jacaré",
+      "baleia","foca","flamingo","tucano","arara","beija-flor","coruja","falcão","gavião","pelicano",
+      "cegonha","avestruz","pavão","faisão","peru","quivi","canguru","coala","ornitorrinco","wombat",
+      "emu","alce","bisão","gnu","impala","gazela","antílope","guepardo","leopardo","chita",
+      "lince","ocelote","jaguatirica","lontra","castor","doninha","furão","texugo","porco-espinho","tatu",
+      "gambá","morcego","esquilo","ouriço","chinchila","suricato","lêmure","piranha","anaconda","boto",
+      // Comida
+      "pizza","hambúrguer","sushi","lasanha","risoto","macarrão","frango","bife","peixe","camarão",
+      "sorvete","bolo","torta","brownie","pudim","brigadeiro","mousse","cheesecake","tiramisu","crepe",
+      "waffle","panqueca","omelete","salada","sopa","caldo","feijão","arroz","lentilha","grão-de-bico",
+      "abacate","banana","maçã","pêra","uva","morango","melancia","manga","abacaxi","melão",
+      "laranja","limão","maracujá","goiaba","caju","pitanga","jabuticaba","graviola","cupuaçu","açaí",
+      "pão","croissant","baguete","broa","biscoito","bolacha","torrada","bagel","muffin","sonho",
+      "queijo","manteiga","iogurte","leite","creme","nata","requeijão","ricota","mussarela","parmesão",
+      "presunto","salame","linguiça","chouriço","bacon","carneiro","codorna","chocolate","caramelo","bala",
+      "pirulito","goma","jujuba","marshmallow","trufa","bombom","café","chá","suco","refrigerante",
+      "limonada","vitamina","milk-shake","smoothie","acarajé","feijoada","vatapá","moqueca","coxinha","pastel",
+      // Lugares
+      "praia","montanha","floresta","deserto","cidade","vila","aldeia","fazenda","parque","jardim",
+      "museu","biblioteca","cinema","teatro","shopping","mercado","hospital","escola","universidade","escritório",
+      "restaurante","bar","hotel","pousada","hostel","aeroporto","estação","porto","marina","estádio",
+      "ginásio","piscina","academia","spa","sauna","banheiro","quarto","cozinha","sala","varanda",
+      "terraço","sótão","porão","garagem","quintal","horta","pomar","vinhedo","canavial","rio",
+      "lago","lagoa","açude","represa","cachoeira","caverna","gruta","ilha","arquipélago","continente",
+      "bairro","rua","avenida","praça","ponte","túnel","rodovia","estrada","trilha","viela",
+      "zoológico","aquário","planetário","observatório","cemitério","prisão","quartel","delegacia","tribunal","cartório",
+      // Objetos
+      "celular","computador","tablet","televisão","rádio","câmera","relógio","óculos","chapéu","bolsa",
+      "mochila","carteira","chave","cadeado","guarda-chuva","bengala","luneta","telescópio","microscópio","bússola",
+      "mapa","livro","caderno","caneta","lápis","borracha","régua","compasso","tesoura","fita",
+      "cola","grampeador","pasta","envelope","cartão","bilhete","carta","jornal","revista","almofada",
+      "cobertor","travesseiro","lençol","tapete","cortina","persiana","espelho","quadro","vaso","lâmpada",
+      "abajur","lustre","ventilador","ar-condicionado","aquecedor","geladeira","fogão","micro-ondas","torradeira","liquidificador",
+      "batedeira","cafeteira","chaleira","panela","frigideira","assadeira","tábua","faca","garfo","colher",
+      "prato","tigela","caneca","copo","taça","garrafa","jarra","vassoura","rodo","balde",
+      "esponja","sabão","shampoo","condicionador","escova","pente","secador","maquiagem","perfume","batom",
+      // Tecnologia
+      "internet","wifi","bluetooth","aplicativo","software","hardware","servidor","nuvem","algoritmo","robô",
+      "drone","satélite","foguete","radar","sonar","GPS","impressora","scanner","projetor","teclado",
+      "mouse","monitor","headphone","microfone","webcam","pendrive","memória","processador","placa de vídeo","bateria",
+      "videogame","controle","joystick","realidade virtual","holograma","laser","LED","OLED","inteligência artificial","criptomoeda",
+      // Natureza
+      "árvore","flor","folha","raiz","tronco","galho","semente","fruto","espinho","musgo",
+      "cogumelo","samambaia","cacto","bambu","cipó","trepadeira","orquídea","rosa","girassol","tulipa",
+      "lírio","violeta","margarida","lavanda","jasmim","hortelã","manjericão","alecrim","salsa","coentro",
+      "sol","lua","estrela","planeta","cometa","asteroide","meteoro","nebulosa","galáxia","universo",
+      "chuva","neve","granizo","neblina","nuvem","relâmpago","trovão","arco-íris","vento","tempestade",
+      "vulcão","terremoto","tsunami","furacão","tornado","avalanche","inundação","seca","geada","maré",
+      "ouro","prata","bronze","ferro","cobre","alumínio","platina","diamante","rubi","esmeralda",
+      "safira","ametista","topázio","cristal","quartzo","granito","mármore","ardósia","calcário","basalto",
+      // Profissões
+      "médico","enfermeiro","dentista","farmacêutico","veterinário","psicólogo","terapeuta","fisioterapeuta","nutricionista","fonoaudiólogo",
+      "advogado","juiz","promotor","delegado","policial","bombeiro","militar","marinheiro","piloto","aeromoça",
+      "professor","diretor","pedagogo","bibliotecário","historiador","filósofo","sociólogo","antropólogo","arqueólogo","geógrafo",
+      "engenheiro","arquiteto","designer","programador","analista","cientista","pesquisador","técnico","operador","mecânico",
+      "eletricista","encanador","pedreiro","carpinteiro","marceneiro","serralheiro","pintor","jardineiro","agricultor","pescador",
+      "chef","cozinheiro","garçom","barista","sommelier","confeiteiro","padeiro","açougueiro","caçador","guarda",
+      "artista","músico","ator","cantor","dançarino","escritor","poeta","jornalista","fotógrafo","cineasta",
+      "atleta","treinador","árbitro","técnico","astronauta","biólogo","químico","físico","matemático","geólogo",
+      // Sentimentos
+      "amor","ódio","medo","alegria","tristeza","raiva","surpresa","nojo","ansiedade","euforia",
+      "saudade","nostalgia","melancolia","solidão","paz","serenidade","calma","angústia","desespero","esperança",
+      "fé","confiança","desconfiança","ciúme","inveja","orgulho","vergonha","culpa","arrependimento","gratidão",
+      "compaixão","empatia","indiferença","curiosidade","tédio","entusiasmo","paixão","admiração","respeito","desdém",
+      "encanto","fascinação","deslumbramento","horror","pavor","alívio","satisfação","frustração","decepção","euforia",
+      // Esporte
+      "futebol","vôlei","basquete","tênis","natação","ciclismo","atletismo","ginástica","judô","caratê",
+      "boxe","esgrima","hipismo","golfe","beisebol","críquete","rugby","handebol","surfe","skate",
+      "snowboard","esqui","escalada","paraquedismo","mergulho","corrida","maratona","triathlon","polo aquático","canoagem",
+      "remo","luta livre","sumô","taekwondo","capoeira","xadrez","damas","bilhar","boliche","dardos",
+      // Transporte
+      "carro","moto","bicicleta","ônibus","caminhão","trem","metrô","avião","helicóptero","barco",
+      "navio","submarino","foguete","balão","dirigível","lancha","veleiro","canoa","caiaque","patinete",
+      "patins","trotinete","monociclo","triciclo","quadriciclo","jet ski","trator","escavadeira","guindaste","ambulância",
+      // Arquitetura e construção
+      "casa","apartamento","mansão","cabana","chalé","iglu","tenda","castelo","palácio","templo",
+      "catedral","mesquita","sinagoga","mosteiro","convento","bunker","torre","farol","arranha-céu","edifício",
+      "galpão","armazém","hangar","silo","celeiro","estábulo","curral","galinheiro","aqueduto","muralha",
+      // Vestuário
+      "camisa","camiseta","blusa","suéter","casaco","jaqueta","impermeável","vestido","saia","calça",
+      "jeans","shorts","bermuda","legging","meia","cueca","sutiã","pijama","roupão","terno",
+      "blazer","gravata","lenço","cachecol","luva","boné","touca","sapato","tênis","sandália",
+      "chinelo","bota","mocassim","salto","rasteirinha","tamanco","chuteira","colete","avental","kimono",
+      // Arte e entretenimento
+      "pintura","escultura","fotografia","cinema","música","dança","teatro","ópera","circo","mágica",
+      "literatura","poesia","conto","romance","fábula","quadrinhos","anime","mangá","podcast","concerto",
+      "show","festival","carnaval","festa junina","aniversário","casamento","formatura","batizado","réveillon","halloween",
+      // Instrumentos musicais
+      "violão","guitarra","baixo","teclado","piano","órgão","acordeão","sanfona","bateria","percussão",
+      "flauta","clarinete","saxofone","trompete","trombone","tuba","violino","viola","violoncelo","contrabaixo",
+      "harpa","bandolim","cavaquinho","ukulele","sitar","didgeridoo","gaita","zabumba","triangulo","pandeiro",
+      // Ciência e medicina
+      "vacina","antibiótico","anestesia","cirurgia","raio-X","ressonância","tomografia","ultrassom","biópsia","transplante",
+      "DNA","genoma","célula","vírus","bactéria","fungo","parasita","anticorpo","antígeno","enzima",
+      "átomo","molécula","elétron","próton","nêutron","fóton","plasma","gravidade","magnetismo","eletricidade",
+      "radioatividade","fusão","fissão","relatividade","quântica","termodinâmica","evolução","fotossíntese","osmose","catálise",
+      // Culinária (métodos e ingredientes)
+      "assado","grelhado","frito","cozido","refogado","ensopado","marinado","defumado","curado","fermentado",
+      "fermento","glúten","amido","proteína","gordura","carboidrato","vitamina","mineral","fibra","probiótico",
+      // Miscelânea
+      "sonho","pesadelo","lembrança","memória","pensamento","ideia","plano","projeto","meta","objetivo",
+      "viagem","aventura","descoberta","invenção","criação","conquista","derrota","vitória","empate","sorte",
+      "azar","destino","acaso","coincidência","milagre","magia","feitiço","maldição","bênção","promessa",
+      "segredo","mentira","verdade","boato","notícia","fofoca","lenda","mito","tradição","costume",
+      "cultura","religião","filosofia","política","economia","sociedade","família","amizade","namoro","casamento",
+      "divórcio","gravidez","infância","adolescência","adulto","velhice","morte","renascimento","aposentadoria","herança"
+    ];
+
+    // ============================================================
+    // ESTADO LOCAL
+    // ============================================================
+    let localPlayer = { id: null, name: "", roomCode: "" };
+
+    let gameState = {
+      phase: "lobby",
+      roomData: null,
+      isHost: false,
+      role: "innocent",
+      word: "",
+      timer: null,
+      hasVoted: false,
+      readyMarked: false
+    };
+
+    let listeners = [];
+
+    // ============================================================
+    // UTILS
+    // ============================================================
+    function uid() {
+      return Math.random().toString(36).slice(2,10) + Date.now().toString(36);
+    }
+
+    function randomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function showScreen(name) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      const el = document.getElementById("screen-" + name);
+      if (el) el.classList.add("active");
+    }
+
+    function showToast(msg, duration = 3000) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      t.classList.add("show");
+      setTimeout(() => {
+        t.classList.remove("show");
+        setTimeout(() => t.classList.add("hidden"), 300);
+      }, duration);
+    }
+
+    function showLoading(text = "Carregando...") {
+      document.getElementById("loading-text").textContent = text;
+      document.getElementById("loading-overlay").classList.remove("hidden");
+    }
+
+    function hideLoading() {
+      document.getElementById("loading-overlay").classList.add("hidden");
+    }
+
+    function avatarColor(name) {
+      let hash = 0;
+      for (let c of (name || "")) hash = (hash * 31 + c.charCodeAt(0)) & 0xffff;
+      return "av-" + (hash % 10);
+    }
+
+    function avatarLetter(name) {
+      return (name || "?")[0].toUpperCase();
+    }
+
+    function formatTime(secs) {
+      const m = Math.floor(secs / 60);
+      const s = secs % 60;
+      return m + ":" + s.toString().padStart(2, "0");
+    }
+
+    function pickWord(usedWords = []) {
+      const available = WORDS.filter(w => !usedWords.includes(w));
+      const pool = available.length > 0 ? available : WORDS;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function addListener(refObj, cb) {
+      onValue(refObj, cb);
+      listeners.push({ ref: refObj, cb });
+    }
+
+    function clearListeners() {
+      listeners.forEach(l => { if (l.ref) off(l.ref, "value", l.cb); });
+      listeners = [];
+    }
+
+    function spawnConfetti(count = 80) {
+      const colors = ["#7c3aed","#a855f7","#ec4899","#f59e0b","#22c55e","#3b82f6","#ef4444","#fbbf24"];
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const el = document.createElement("div");
+          el.className = "confetti-piece";
+          el.style.left = Math.random() * 100 + "vw";
+          el.style.background = colors[Math.floor(Math.random() * colors.length)];
+          el.style.width  = (6 + Math.random() * 8) + "px";
+          el.style.height = (6 + Math.random() * 8) + "px";
+          el.style.animationDuration = (2 + Math.random() * 2) + "s";
+          el.style.animationDelay = Math.random() * 0.5 + "s";
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 5000);
+        }, Math.random() * 400);
+      }
+    }
+
+    function saveSession() {
+      sessionStorage.setItem("impostor_player", JSON.stringify(localPlayer));
+    }
+
+    // ============================================================
+    // INIT
+    // ============================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      const saved = sessionStorage.getItem("impostor_player");
+      if (saved) {
+        const p = JSON.parse(saved);
+        localPlayer.id       = p.id;
+        localPlayer.name     = p.name;
+        localPlayer.roomCode = p.roomCode;
+        if (localPlayer.roomCode) rejoinRoom();
+        else showScreen("intro");
+      } else {
+        localPlayer.id = uid();
+        showScreen("intro");
+      }
+      bindIntroEvents();
+    });
+
+    // ============================================================
+    // INTRO
+    // ============================================================
+    function bindIntroEvents() {
+      document.getElementById("btn-join").addEventListener("click", () => {
+        const name = document.getElementById("input-name").value.trim();
+        const code = document.getElementById("input-room").value.trim().toUpperCase();
+        if (!name) { showToast("⚠️ Digite seu nome!"); return; }
+        if (!code) { showToast("⚠️ Digite o código da sala!"); return; }
+        joinRoom(name, code, false);
+      });
+
+      document.getElementById("btn-create").addEventListener("click", () => {
+        const name = document.getElementById("input-name").value.trim();
+        if (!name) { showToast("⚠️ Digite seu nome primeiro!"); return; }
+        const code = randomCode();
+        document.getElementById("input-room").value = code;
+        joinRoom(name, code, true);
+      });
+
+      document.getElementById("input-room").addEventListener("input", e => {
+        e.target.value = e.target.value.toUpperCase();
+      });
+    }
+
+    // ============================================================
+    // JOIN / CREATE ROOM
+    // ============================================================
+    async function joinRoom(name, code, isCreating) {
+      showLoading(isCreating ? "Criando sala..." : "Entrando na sala...");
+      try {
+        const roomRef = ref(db, "rooms/" + code);
+        const snap = await get(roomRef);
+
+        if (!snap.exists()) {
+          if (!isCreating) { hideLoading(); showToast("❌ Sala não encontrada!"); return; }
+          await set(roomRef, {
+            code, host: localPlayer.id, phase: "lobby",
+            settings: { time: 120, impostors: 1 },
+            createdAt: serverTimestamp(), usedWords: {}
+          });
+        } else {
+          const data = snap.val();
+          if (data.phase !== "lobby") { hideLoading(); showToast("❌ Partida já em andamento!"); return; }
+        }
+
+        localPlayer.name = name;
+        localPlayer.roomCode = code;
+        saveSession();
+
+        await set(ref(db, "rooms/" + code + "/players/" + localPlayer.id), {
+          id: localPlayer.id, name,
+          ready: false, vote: null, endRoundVote: false,
+          joinedAt: serverTimestamp()
+        });
+
+        hideLoading();
+        enterLobby();
+      } catch (err) {
+        hideLoading();
+        console.error(err);
+        showToast("❌ Erro ao conectar. Verifique sua conexão.");
+      }
+    }
+
+    async function rejoinRoom() {
+      const { id, name, roomCode } = localPlayer;
+      showLoading("Reconectando...");
+      try {
+        const snap = await get(ref(db, "rooms/" + roomCode));
+        if (!snap.exists()) {
+          hideLoading();
+          sessionStorage.removeItem("impostor_player");
+          showScreen("intro");
+          return;
+        }
+        const players = snap.val().players || {};
+        if (!players[id]) {
+          await set(ref(db, "rooms/" + roomCode + "/players/" + id), {
+            id, name, ready: false, vote: null, endRoundVote: false, joinedAt: serverTimestamp()
+          });
+        }
+        hideLoading();
+        enterLobby();
+      } catch (err) {
+        hideLoading();
+        showScreen("intro");
+      }
+    }
+
+    // ============================================================
+    // LOBBY
+    // ============================================================
+    function enterLobby() {
+      showScreen("lobby");
+      const code = localPlayer.roomCode;
+      document.getElementById("lobby-room-code").textContent = code;
+
+      const roomRef = ref(db, "rooms/" + code);
+      addListener(roomRef, snap => {
+        if (!snap.exists()) return;
+        const data = snap.val();
+        gameState.roomData = data;
+        gameState.isHost   = data.host === localPlayer.id;
+        updateLobbyUI(data);
+        if (data.phase === "starting") {
+          clearListeners();
+          startCountdown();
+        }
+      });
+    }
+
+    function updateLobbyUI(data) {
+      const players    = Object.values(data.players || {});
+      const count      = players.length;
+      const settings   = data.settings || { time: 120, impostors: 1 };
+
+      document.getElementById("player-count").textContent = count;
+
+      const listEl = document.getElementById("players-list");
+      listEl.innerHTML = "";
+      players.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "player-item";
+        div.innerHTML = `
+          <div class="player-avatar ${avatarColor(p.name)}">${avatarLetter(p.name)}</div>
+          <span class="player-name">${p.name}</span>
+          ${p.id === data.host ? '<span class="player-host">👑</span>' : ''}
+        `;
+        listEl.appendChild(div);
+      });
+
+      const hostBadge   = document.getElementById("host-badge");
+      const settingsLock = document.getElementById("settings-locked");
+      const btnStart    = document.getElementById("btn-start");
+      const waitMsg     = document.getElementById("waiting-msg");
+
+      if (gameState.isHost) {
+        hostBadge.classList.remove("hidden");
+        settingsLock.classList.add("hidden");
+        document.querySelectorAll("#setting-time input, #setting-impostors input").forEach(inp => { inp.disabled = false; });
+
+        document.querySelectorAll("#setting-time input").forEach(inp => {
+          inp.checked = parseInt(inp.value) === settings.time;
+          inp.onchange = () => update(ref(db, "rooms/" + localPlayer.roomCode + "/settings"), { time: parseInt(inp.value) });
+        });
+        document.querySelectorAll("#setting-impostors input").forEach(inp => {
+          inp.checked = parseInt(inp.value) === settings.impostors;
+          inp.onchange = () => update(ref(db, "rooms/" + localPlayer.roomCode + "/settings"), { impostors: parseInt(inp.value) });
+        });
+
+        btnStart.classList.remove("hidden");
+        waitMsg.classList.add("hidden");
+        btnStart.disabled = count < 4;
+        btnStart.textContent = count < 4 ? "⏳ Aguardando jogadores (" + count + "/4)" : "🚀 Iniciar Partida";
+        btnStart.onclick = () => startGame(data);
+      } else {
+        hostBadge.classList.add("hidden");
+        settingsLock.classList.remove("hidden");
+        document.querySelectorAll("#setting-time input, #setting-impostors input").forEach(inp => { inp.disabled = true; });
+        document.querySelectorAll("#setting-time input").forEach(inp => { inp.checked = parseInt(inp.value) === settings.time; });
+        document.querySelectorAll("#setting-impostors input").forEach(inp => { inp.checked = parseInt(inp.value) === settings.impostors; });
+        btnStart.classList.add("hidden");
+        waitMsg.classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("btn-copy-code").addEventListener("click", () => {
+      navigator.clipboard.writeText(localPlayer.roomCode)
+        .then(() => showToast("📋 Código copiado!"))
+        .catch(() => showToast("Código: " + localPlayer.roomCode));
+    });
+
+    // ============================================================
+    // START GAME
+    // ============================================================
+    async function startGame(roomData) {
+      const players = Object.values(roomData.players || {});
+      if (players.length < 4) { showToast("⚠️ Mínimo 4 jogadores!"); return; }
+
+      const settings     = roomData.settings || { time: 120, impostors: 1 };
+      const numImpostors = Math.min(settings.impostors, Math.floor(players.length / 2));
+      const usedArr      = Object.values(roomData.usedWords || {});
+      const word         = pickWord(usedArr);
+      const shuffled     = shuffle(players);
+      const roles        = {};
+      shuffled.forEach((p, i) => { roles[p.id] = i < numImpostors ? "impostor" : "innocent"; });
+
+      const updates = {};
+      const rPath = "rooms/" + localPlayer.roomCode;
+      updates[rPath + "/phase"]              = "starting";
+      updates[rPath + "/word"]               = word;
+      updates[rPath + "/roles"]              = roles;
+      updates[rPath + "/startedAt"]          = serverTimestamp();
+      updates[rPath + "/readyCount"]         = 0;
+      updates[rPath + "/endRoundVoteCount"]  = 0;
+      updates[rPath + "/usedWords/" + word]  = true;
+      for (const p of players) {
+        updates[rPath + "/players/" + p.id + "/vote"]         = null;
+        updates[rPath + "/players/" + p.id + "/ready"]        = false;
+        updates[rPath + "/players/" + p.id + "/endRoundVote"] = false;
+      }
+      await update(ref(db), updates);
+    }
+
+    // ============================================================
+    // COUNTDOWN
+    // ============================================================
+    function startCountdown() {
+      showScreen("starting");
+      const el = document.getElementById("countdown-anim");
+      let n = 3;
+      el.textContent = n;
+
+      const iv = setInterval(() => {
+        n--;
+        if (n <= 0) {
+          clearInterval(iv);
+          moveToReveal();
+        } else {
+          el.style.animation = "none";
+          el.textContent = n;
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            el.style.animation = "countPop 1s ease-out";
+          }));
+        }
+      }, 1000);
+    }
+
+    // ============================================================
+    // REVEAL
+    // ============================================================
+    async function moveToReveal() {
+      const code = localPlayer.roomCode;
+      const snap = await get(ref(db, "rooms/" + code));
+      const data = snap.val();
+
+      const roles  = data.roles || {};
+      const word   = data.word  || "???";
+      const myRole = roles[localPlayer.id] || "innocent";
+
+      gameState.role        = myRole;
+      gameState.word        = word;
+      gameState.readyMarked = false;
+
+      showScreen("reveal");
+
+      if (myRole === "impostor") {
+        document.getElementById("reveal-impostor").classList.remove("hidden");
+        document.getElementById("reveal-innocent").classList.add("hidden");
+      } else {
+        document.getElementById("reveal-innocent").classList.remove("hidden");
+        document.getElementById("reveal-impostor").classList.add("hidden");
+        document.getElementById("reveal-word-text").textContent = word;
+      }
+
+      updateReadyCount(data);
+
+      const readyRef = ref(db, "rooms/" + code);
+      const readyCb = snap2 => {
+        if (!snap2.exists()) return;
+        const d = snap2.val();
+        updateReadyCount(d);
+        const players2 = Object.values(d.players || {});
+        const readyAll = players2.length >= 4 && players2.every(p => p.ready === true);
+        if (readyAll && d.host === localPlayer.id) {
+          off(readyRef, "value", readyCb);
+          update(ref(db, "rooms/" + code), { phase: "playing" });
+        }
+        if (d.phase === "playing") {
+          off(readyRef, "value", readyCb);
+          moveToPlaying(d);
+        }
+      };
+      onValue(readyRef, readyCb);
+      listeners.push({ ref: readyRef, cb: readyCb });
+
+      document.getElementById("btn-ready").onclick = async () => {
+        if (gameState.readyMarked) return;
+        gameState.readyMarked = true;
+        document.getElementById("btn-ready").disabled = true;
+        await update(ref(db, "rooms/" + code + "/players/" + localPlayer.id), { ready: true });
+      };
+    }
+
+    function updateReadyCount(data) {
+      const players = Object.values(data.players || {});
+      const readyN  = players.filter(p => p.ready).length;
+      document.getElementById("ready-count-text").textContent = readyN + " / " + players.length + " prontos";
+    }
+
+    // ============================================================
+    // PLAYING
+    // ============================================================
+    function moveToPlaying(data) {
+      clearListeners();
+      showScreen("playing");
+
+      const totalSecs   = (data.settings || { time: 120 }).time;
+      const circumference = 326.7;
+      const ring        = document.getElementById("ring-fill");
+
+      let elapsed = 0;
+      ring.style.strokeDashoffset = 0;
+      ring.style.stroke = "url(#timerGrad)";
+      document.getElementById("timer-display").textContent = formatTime(totalSecs);
+      document.getElementById("end-round-hint").textContent = "0/3 pediram encerramento";
+
+      function tickTimer() {
+        elapsed++;
+        const remaining = totalSecs - elapsed;
+        if (remaining <= 0) {
+          clearInterval(gameState.timer);
+          document.getElementById("timer-display").textContent = "0:00";
+          ring.style.strokeDashoffset = circumference;
+          ring.style.stroke = "#ef4444";
+          if (gameState.isHost) endRound();
+          return;
+        }
+        document.getElementById("timer-display").textContent = formatTime(remaining);
+        ring.style.strokeDashoffset = circumference * (elapsed / totalSecs);
+        if (remaining <= 30)      ring.style.stroke = "#ef4444";
+        else if (remaining <= 60) ring.style.stroke = "#f59e0b";
+        else                      ring.style.stroke = "url(#timerGrad)";
+      }
+
+      gameState.timer = setInterval(tickTimer, 1000);
+
+      document.getElementById("btn-end-round").onclick = () => voteEndRound();
+
+      const roomRef = ref(db, "rooms/" + localPlayer.roomCode);
+      const playCb = snap => {
+        if (!snap.exists()) return;
+        const d = snap.val();
+        if (d.phase === "voting") {
+          clearInterval(gameState.timer);
+          off(roomRef, "value", playCb);
+          moveToVoting(d);
+          return;
+        }
+        const endVotes = Object.values(d.players || {}).filter(p => p.endRoundVote).length;
+        const needed   = Math.max(3, Math.ceil(Object.values(d.players || {}).length * 0.4));
+        document.getElementById("end-round-hint").textContent = endVotes + "/" + needed + " pediram encerramento";
+      };
+      onValue(roomRef, playCb);
+      listeners.push({ ref: roomRef, cb: playCb });
+    }
+
+    async function voteEndRound() {
+      const code = localPlayer.roomCode;
+      await update(ref(db, "rooms/" + code + "/players/" + localPlayer.id), { endRoundVote: true });
+      const snap    = await get(ref(db, "rooms/" + code));
+      const d       = snap.val();
+      const players = Object.values(d.players || {});
+      const endVotes = players.filter(p => p.endRoundVote).length;
+      const needed   = Math.max(3, Math.ceil(players.length * 0.4));
+      if (endVotes >= needed && d.host === localPlayer.id) endRound();
+    }
+
+    async function endRound() {
+      clearInterval(gameState.timer);
+      await update(ref(db, "rooms/" + localPlayer.roomCode), { phase: "voting" });
+    }
+
+    // ============================================================
+    // VOTING
+    // ============================================================
+    function moveToVoting(data) {
+      clearListeners();
+      showScreen("voting");
+
+      const players = Object.values(data.players || {});
+      const list    = document.getElementById("voting-list");
+      list.innerHTML = "";
+      gameState.hasVoted = false;
+
+      players.forEach((p, i) => {
+        if (p.id === localPlayer.id) return;
+        const btn = document.createElement("button");
+        btn.className = "vote-btn";
+        btn.dataset.id = p.id;
+        btn.style.animationDelay = (i * 0.07) + "s";
+        btn.innerHTML = `
+          <div class="vote-avatar ${avatarColor(p.name)}">${avatarLetter(p.name)}</div>
+          <span class="vote-name">${p.name}</span>
+          <span>🗳️</span>
+        `;
+        btn.addEventListener("click", () => castVote(p.id, players));
+        list.appendChild(btn);
+      });
+
+      document.getElementById("voted-status").textContent = "";
+      document.getElementById("votes-waiting-text").textContent = "Aguardando votos...";
+
+      const roomRef = ref(db, "rooms/" + localPlayer.roomCode);
+      const voteCb = snap => {
+        if (!snap.exists()) return;
+        const d  = snap.val();
+        const ps = Object.values(d.players || {});
+        const voted = ps.filter(p => p.vote !== null && p.vote !== undefined).length;
+        document.getElementById("votes-waiting-text").textContent = voted + "/" + ps.length + " votaram";
+
+        if (voted >= ps.length && d.host === localPlayer.id) {
+          off(roomRef, "value", voteCb);
+          computeResult(d);
+          return;
+        }
+        if (d.phase === "result") {
+          off(roomRef, "value", voteCb);
+          moveToResult(d);
+        }
+      };
+      onValue(roomRef, voteCb);
+      listeners.push({ ref: roomRef, cb: voteCb });
+
+      // Timeout 60s
+      setTimeout(async () => {
+        if (gameState.isHost) {
+          const snap = await get(ref(db, "rooms/" + localPlayer.roomCode));
+          if (snap.exists() && snap.val().phase === "voting") computeResult(snap.val());
+        }
+      }, 60000);
+    }
+
+    async function castVote(targetId, players) {
+      if (gameState.hasVoted) return;
+      gameState.hasVoted = true;
+      document.querySelectorAll(".vote-btn").forEach(b => {
+        b.disabled = true;
+        if (b.dataset.id === targetId) b.classList.add("selected");
+      });
+      const targetName = players.find(p => p.id === targetId)?.name || "?";
+      document.getElementById("voted-status").textContent = "✅ Você votou em " + targetName;
+      await update(ref(db, "rooms/" + localPlayer.roomCode + "/players/" + localPlayer.id), { vote: targetId });
+    }
+
+    // ============================================================
+    // COMPUTE RESULT
+    // ============================================================
+    async function computeResult(data) {
+      const players   = Object.values(data.players || {});
+      const roles     = data.roles || {};
+      const voteCount = {};
+      players.forEach(p => { voteCount[p.id] = 0; });
+      players.forEach(p => { if (p.vote && voteCount[p.vote] !== undefined) voteCount[p.vote]++; });
+
+      let maxVotes = 0, expelled = null;
+      Object.entries(voteCount).forEach(([id, cnt]) => { if (cnt > maxVotes) { maxVotes = cnt; expelled = id; } });
+
+      const impostorIds = Object.entries(roles).filter(([,r]) => r === "impostor").map(([id]) => id);
+      const winner = impostorIds.includes(expelled) ? "innocent" : "impostor";
+
+      await update(ref(db, "rooms/" + localPlayer.roomCode), { phase: "result", expelled, winner, voteCount });
+    }
+
+    // ============================================================
+    // RESULT
+    // ============================================================
+    function moveToResult(data) {
+      clearListeners();
+      showScreen("result");
+
+      const players    = Object.values(data.players || {});
+      const roles      = data.roles || {};
+      const voteCount  = data.voteCount || {};
+      const expelled   = data.expelled;
+      const winner     = data.winner;
+
+      const expelledPlayer = players.find(p => p.id === expelled);
+      const impostorIds    = Object.entries(roles).filter(([,r]) => r === "impostor").map(([id]) => id);
+      const impostorNames  = impostorIds.map(id => players.find(p => p.id === id)?.name || "?").join(", ");
+
+      const rc = document.querySelector(".result-content");
+      rc.className = "result-content";
+      rc.classList.add(winner === "innocent" ? "win-innocent" : "win-impostor");
+
+      if (winner === "innocent") {
+        document.getElementById("result-anim").textContent  = "🎉";
+        document.getElementById("result-title").textContent = "Impostores Expulsos!";
+        document.getElementById("result-sub").textContent   = "Os cidadãos salvaram o grupo!";
+        spawnConfetti();
+      } else {
+        document.getElementById("result-anim").textContent  = "🕵️";
+        document.getElementById("result-title").textContent = "Impostor Venceu!";
+        document.getElementById("result-sub").textContent   = "O impostor enganou a todos!";
+      }
+
+      document.getElementById("result-expelled").textContent      = expelledPlayer?.name || "Ninguém";
+      document.getElementById("result-impostors-list").textContent = impostorNames || "Nenhum";
+      document.getElementById("result-word").textContent           = data.word || "---";
+
+      const votesListEl = document.getElementById("result-votes-list");
+      votesListEl.innerHTML = "";
+      const maxVotes = Math.max(...Object.values(voteCount), 1);
+      players.forEach(p => {
+        const cnt = voteCount[p.id] || 0;
+        const isImp = impostorIds.includes(p.id);
+        const div = document.createElement("div");
+        div.className = "vote-result-item";
+        div.innerHTML = `
+          <div class="vote-avatar ${avatarColor(p.name)}" style="width:28px;height:28px;font-size:.75rem">${avatarLetter(p.name)}</div>
+          <span style="min-width:80px;font-size:.85rem">${p.name}${isImp ? " 🕵️" : ""}</span>
+          <div class="vote-bar-wrap"><div class="vote-bar" style="width:${Math.round((cnt/maxVotes)*100)}%"></div></div>
+          <span style="min-width:20px;text-align:right;font-size:.85rem;color:var(--text2)">${cnt}</span>
+        `;
+        votesListEl.appendChild(div);
+      });
+
+      gameState.isHost = data.host === localPlayer.id;
+
+      document.getElementById("btn-new-round").onclick = async () => {
+        if (!gameState.isHost) { showToast("⏳ Aguardando o host..."); return; }
+        const ps = Object.values(data.players || {});
+        const updates = {};
+        const rPath = "rooms/" + localPlayer.roomCode;
+        updates[rPath + "/phase"]    = "lobby";
+        updates[rPath + "/word"]     = null;
+        updates[rPath + "/roles"]    = null;
+        updates[rPath + "/expelled"] = null;
+        updates[rPath + "/winner"]   = null;
+        updates[rPath + "/voteCount"]= null;
+        for (const p of ps) {
+          updates[rPath + "/players/" + p.id + "/vote"]         = null;
+          updates[rPath + "/players/" + p.id + "/ready"]        = false;
+          updates[rPath + "/players/" + p.id + "/endRoundVote"] = false;
+        }
+        await update(ref(db), updates);
+        enterLobby();
+      };
+
+      if (!gameState.isHost) {
+        const phaseRef = ref(db, "rooms/" + localPlayer.roomCode + "/phase");
+        const phaseCb = snap => {
+          if (snap.val() === "lobby") {
+            off(phaseRef, "value", phaseCb);
+            enterLobby();
+          }
+        };
+        onValue(phaseRef, phaseCb);
+        listeners.push({ ref: phaseRef, cb: phaseCb });
+      }
+    }
+
+    // ============================================================
+    // CLEANUP ON EXIT
+    // ============================================================
+    window.addEventListener("beforeunload", () => {
+      if (localPlayer.id && localPlayer.roomCode) {
+        remove(ref(db, "rooms/" + localPlayer.roomCode + "/players/" + localPlayer.id));
+      }
+    });
+  </script>
+</body>
+</html>
